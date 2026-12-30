@@ -107,6 +107,116 @@
           }
         }
       }
+    },
+    "wp": {
+      "teachers": {
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+          ".write": "auth != null && auth.uid === $uid"
+        }
+      },
+      "games": {
+        "$code": {
+          ".read": "auth != null && root.child('wp/games/' + $code + '/meta/teacherUid').val() === auth.uid",
+          ".write": "auth != null && (root.child('wp/games/' + $code + '/meta/teacherUid').val() === auth.uid || (!data.exists() && newData.child('meta/teacherUid').val() === auth.uid))",
+          "meta": {
+            ".read": "auth != null"
+          },
+          "teams": {
+            ".read": "auth != null"
+          },
+          "played": {
+            ".read": "auth != null"
+          },
+          "current": {
+            ".read": "auth != null"
+          },
+          "reveal": {
+            ".read": "auth != null"
+          },
+          "seats": {
+            ".read": "auth != null",
+            "$t": {
+              "$m": {
+                ".write": "auth != null && root.child('wp/games/' + $code + '/teams/' + $t + '/members/' + $m).exists() && newData.exists() && newData.child('uid').val() === auth.uid && (!data.exists() || data.child('uid').val() === auth.uid)",
+                ".validate": "newData.hasChildren(['uid'])"
+              }
+            }
+          },
+          "teamSymbol": {
+            ".read": "auth != null",
+            "$t": {
+              ".write": "auth != null && root.child('wp/games/' + $code + '/meta/status').val() === 'lobby' && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/m').val() === 'm1' && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t && newData.exists() && newData.parent().parent().child('symbolClaims/' + newData.val()).val() === $t",
+              ".validate": "newData.isString()"
+            }
+          },
+          "symbolClaims": {
+            ".read": "auth != null",
+            "$symbol": {
+              ".write": "auth != null && root.child('wp/games/' + $code + '/meta/status').val() === 'lobby' && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/m').val() === 'm1' && ((!data.exists() && newData.val() === root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val()) || (data.val() === root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() && !newData.exists()))"
+            }
+          },
+          "uidSeat": {
+            "$uid": {
+              ".read": "auth != null && auth.uid === $uid",
+              ".write": "auth != null && auth.uid === $uid && newData.exists() && root.child('wp/games/' + $code + '/seats/' + newData.child('t').val() + '/' + newData.child('m').val() + '/uid').val() === auth.uid"
+            }
+          },
+          "presence": {
+            "$t": {
+              "$m": {
+                ".write": "auth != null && root.child('wp/games/' + $code + '/seats/' + $t + '/' + $m + '/uid').val() === auth.uid"
+              }
+            }
+          },
+          "scores": {
+            "$t": {
+              ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t"
+            }
+          },
+          "final": {
+            "$t": {
+              ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t"
+            }
+          },
+          "results": {
+            "$q": {
+              "$t": {
+                ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t"
+              }
+            }
+          },
+          "pieceCount": {
+            "$q": {
+              "$t": {
+                ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t"
+              }
+            }
+          },
+          "pieces": {
+            "$q": {
+              "$t": {
+                ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t && root.child('wp/games/' + $code + '/reveal/' + $q).exists()",
+                "$m": {
+                  ".read": "auth != null && root.child('wp/games/' + $code + '/seats/' + $t + '/' + $m + '/uid').val() === auth.uid"
+                }
+              }
+            }
+          },
+          "answers": {
+            "$q": {
+              "$t": {
+                ".read": "auth != null && root.child('wp/games/' + $code + '/uidSeat/' + auth.uid + '/t').val() === $t && root.child('wp/games/' + $code + '/reveal/' + $q).exists()",
+                "$m": {
+                  ".read": "auth != null && root.child('wp/games/' + $code + '/seats/' + $t + '/' + $m + '/uid').val() === auth.uid",
+                  ".write": "auth != null && !data.exists() && newData.exists() && root.child('wp/games/' + $code + '/seats/' + $t + '/' + $m + '/uid').val() === auth.uid && root.child('wp/games/' + $code + '/current/q').val() + '' === $q && root.child('wp/games/' + $code + '/current/phase').val() === 'open' && now <= root.child('wp/games/' + $code + '/current/endsAt').val() + 1500",
+                  ".validate": "newData.hasChildren(['value', 'at'])"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
